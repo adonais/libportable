@@ -60,9 +60,6 @@ const std::wstring& GetIniPath() {
     DebugLog(L"Copy INI file failed, The directory does not have write permission");
   #endif
   }
-#ifdef _DEBUG
-  DebugLog(L"INI [{}]", ini_path);
-#endif
   return ini_path;
 }
 

@@ -288,6 +288,11 @@ get_hv_bar2(IUIAutomationElement *ice_root, IUIAutomationElement **tab_bar, cons
             break;
         }
         pElementFound->get_Length(&count);
+        if (!count)
+        {
+            DebugLog(L"get_hv_bar2, count = 0");
+            break;
+        }
         for (int i = 0; i < count; ++i)
         {
             ScopedBstr name;
@@ -299,11 +304,23 @@ get_hv_bar2(IUIAutomationElement *ice_root, IUIAutomationElement **tab_bar, cons
                 break;
             }
             hr = tmp->get_CurrentClassName(name.Receive());
-            if (SUCCEEDED(hr) && wcscmp(name.Get(), cname) == 0)
+            if (SUCCEEDED(hr))
             {
-                *tab_bar = tmp;
-                ret = true;
-                break;
+                if (wcscmp(name.Get(), cname) == 0)
+                {
+                    *tab_bar = tmp;
+                    ret = true;
+                    break;
+                }
+                else if (wcscmp(cname, L"TabContainerImpl") == 0)
+                {
+                    if (wcscmp(name.Get(), L"TabContainer") == 0)
+                    {
+                        *tab_bar = tmp;
+                        ret = true;
+                        break;
+                    }
+                }
             }
             tmp->Release();
         }
@@ -389,6 +406,7 @@ mouse_on_tab(RECT *pr, const POINT *pt, int *active)
         }
         if (FAILED(hr = get_tab_bars(&tab_bar, hwnd, &pv)) || !tab_bar)
         {
+            DebugLog(L"mouse_on_tab, get_tab_bars return false!");
             break;
         }
         if (!pv)
@@ -472,7 +490,7 @@ mouse_on_tab(RECT *pr, const POINT *pt, int *active)
                                 DebugLog(L"Maybe not closed button");
                             #endif
                                 memcpy(&rc_dup, &rc, sizeof(RECT));
-                                rc_dup.right -= 26;
+                                rc_dup.right -= 28;
                                 if (PtInRect(&rc_dup, *pt))
                                 {
                                     *active = idx + 1;
