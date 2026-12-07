@@ -6,7 +6,7 @@
 #endif
 
 #ifndef RELEASE_VER_SUB
-#define RELEASE_VER_SUB 3
+#define RELEASE_VER_SUB 4
 #endif
 
 #ifndef RELEASE_VER_FIX

@@ -147,33 +147,33 @@ add_library(chrome_plus SHARED
   src/update.cc
 )
 
-if(CHROME_PLUS_EFFECTIVE_BUILD_VERSION)
-  set(
-    CHROME_PLUS_VERSION_DEFINITIONS
-    "RELEASE_VER_STR=\"${CHROME_PLUS_EFFECTIVE_BUILD_VERSION}\""
-  )
-  if(
-    "${CHROME_PLUS_EFFECTIVE_BUILD_VERSION}"
-      MATCHES
-      "^([0-9]+)[.]([0-9]+)[.]([0-9]+)(-[0-9A-Za-z][0-9A-Za-z.-]*)?$"
-  )
-    list(
-      APPEND
-      CHROME_PLUS_VERSION_DEFINITIONS
-      "RELEASE_VER_MAIN=${CMAKE_MATCH_1}"
-      "RELEASE_VER_SUB=${CMAKE_MATCH_2}"
-      "RELEASE_VER_FIX=${CMAKE_MATCH_3}"
-    )
-  endif()
-  target_compile_definitions(
-    chrome_plus PRIVATE ${CHROME_PLUS_VERSION_DEFINITIONS}
-  )
-  message(
-    STATUS
-    "Chrome++ build version: "
-    "${CHROME_PLUS_EFFECTIVE_BUILD_VERSION}"
-  )
-endif()
+# if(CHROME_PLUS_EFFECTIVE_BUILD_VERSION)
+#   set(
+#     CHROME_PLUS_VERSION_DEFINITIONS
+#     "RELEASE_VER_STR=\"${CHROME_PLUS_EFFECTIVE_BUILD_VERSION}\""
+#   )
+#   if(
+#     "${CHROME_PLUS_EFFECTIVE_BUILD_VERSION}"
+#       MATCHES
+#       "^([0-9]+)[.]([0-9]+)[.]([0-9]+)(-[0-9A-Za-z][0-9A-Za-z.-]*)?$"
+#   )
+#     list(
+#       APPEND
+#       CHROME_PLUS_VERSION_DEFINITIONS
+#       "RELEASE_VER_MAIN=${CMAKE_MATCH_1}"
+#       "RELEASE_VER_SUB=${CMAKE_MATCH_2}"
+#       "RELEASE_VER_FIX=${CMAKE_MATCH_3}"
+#     )
+#   endif()
+#   target_compile_definitions(
+#     chrome_plus PRIVATE ${CHROME_PLUS_VERSION_DEFINITIONS}
+#   )
+#   message(
+#     STATUS
+#     "Chrome++ build version: "
+#     "${CHROME_PLUS_EFFECTIVE_BUILD_VERSION}"
+#   )
+# endif()
 
 target_link_libraries(chrome_plus PRIVATE
   onecore
