@@ -26,6 +26,8 @@ inline constexpr int IDC_SELECT_NEXT_TAB = 34016;
 inline constexpr int IDC_SELECT_PREVIOUS_TAB = 34017;
 
 // Global constants - use functions to avoid static initialization order issues
+// Returns the path of this process's executable, empty when it can't be read.
+std::wstring GetExePath();
 const std::wstring& GetAppDir();
 const std::wstring& GetIniPath();
 
@@ -65,10 +67,8 @@ std::wstring GetIniString(const wchar_t* section,
 int GetIniInt(const wchar_t* section, const wchar_t* key, int default_value);
 int64_t GetIniI64(const wchar_t* section, const wchar_t* key, int64_t default_value);
 
-// Canonicalize the path
-std::wstring CanonicalizePath(const std::wstring& path);
-
-// Get the absolute path
+// Returns the absolute, normalized form of `path`, or `path` unchanged when
+// it can't be resolved.
 std::wstring GetAbsolutePath(const std::wstring& path);
 
 // Returns an ID shared by every path to a directory, empty when it can't be

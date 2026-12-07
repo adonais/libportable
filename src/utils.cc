@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cwctype>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <ranges>
@@ -27,14 +28,28 @@
 HMODULE hInstance = nullptr;
 WCHAR cache_path[MAX_BUFFER] = {};
 
+std::wstring GetExePath() {
+  // With long paths enabled the path can pass MAX_PATH, up to the 32767
+  // characters of the `\\?\` form.
+  constexpr DWORD kMaxLength = 32768;
+  for (DWORD size = 512; size <= kMaxLength; size *= 2) {
+    std::wstring path(size, L'\0');
+    const DWORD length = ::GetModuleFileNameW(nullptr, path.data(), size);
+    if (length == 0) {
+      return L"";
+    }
+    if (length < size) {
+      path.resize(length);
+      return path;
+    }
+  }
+  return L"";
+}
+
 // Global constants - use functions to avoid static initialization order issues
 const std::wstring& GetAppDir() {
-  static std::wstring app_dir = []() {
-    wchar_t path[MAX_PATH];
-    ::GetModuleFileName(nullptr, path, MAX_PATH);
-    ::PathRemoveFileSpec(path);
-    return std::wstring(path);
-  }();
+  static std::wstring app_dir =
+      std::filesystem::path(GetExePath()).parent_path().wstring();
   return app_dir;
 }
 
@@ -129,7 +144,7 @@ void compression_html(std::string& html) {
   auto lines = StringSplit(html, '\n');
   html.clear();
   for (auto& line : lines) {
-    html += "\n";
+    html += '\n';
     html += trim(line);
   }
 }
@@ -228,15 +243,18 @@ int64_t GetIniI64(const wchar_t* section, const wchar_t* key, int64_t default_va
                                                   GetIniPath().c_str()));
 }
 
-std::wstring CanonicalizePath(const std::wstring& path) {
-  TCHAR temp[MAX_PATH];
-  ::PathCanonicalize(temp, path.data());
-  return std::wstring(temp);
-}
-
 std::wstring GetAbsolutePath(const std::wstring& path) {
-  wchar_t buffer[MAX_PATH];
-  ::GetFullPathNameW(path.c_str(), MAX_PATH, buffer, nullptr);
+  const DWORD size = ::GetFullPathNameW(path.c_str(), 0, nullptr, nullptr);
+  if (size == 0) {
+    return path;
+  }
+  std::wstring buffer(size, L'\0');
+  const DWORD length =
+      ::GetFullPathNameW(path.c_str(), size, buffer.data(), nullptr);
+  if (length == 0 || length >= size) {
+    return path;
+  }
+  buffer.resize(length);
   return buffer;
 }
 
